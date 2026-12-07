@@ -1,0 +1,48 @@
+name: conclusion
+
+on:
+  workflow_call:
+    inputs:
+      lint_result:
+        required: true
+        type: string
+      syntax_result:
+        required: true
+        type: string
+      test_result:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  conclusion:
+    name: Bootstrap CI result
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - name: Summarize and check results
+        shell: bash
+        env:
+          LINT_RESULT: ${{ inputs.lint_result }}
+          SYNTAX_RESULT: ${{ inputs.syntax_result }}
+          TEST_RESULT: ${{ inputs.test_result }}
+        run: |
+          {
+            echo '## Bootstrap CI results'
+            echo
+            echo '| Check | Result |'
+            echo '| --- | --- |'
+            printf '| Lint | %s |\n' "$LINT_RESULT"
+            printf '| Syntax | %s |\n' "$SYNTAX_RESULT"
+            printf '| OS tests | %s |\n' "$TEST_RESULT"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          for result in "$LINT_RESULT" "$SYNTAX_RESULT" "$TEST_RESULT"; do
+            if [[ "$result" != success ]]; then
+              echo 'Some checks failed, were cancelled, or were skipped.' >&2
+              exit 1
+            fi
+          done
+          echo 'All checks passed.'

@@ -1,0 +1,47 @@
+name: lint_check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+
+permissions:
+  contents: read
+
+jobs:
+  lint_check:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+
+      - name: Run ShellCheck
+        run: shellcheck ./*.sh
+
+  syntax_check:
+    needs: lint_check
+    uses: ./.github/workflows/2_syntax_check.yml
+
+  test_bootstrap:
+    needs: syntax_check
+    uses: ./.github/workflows/3_test_bootstrap.yml
+
+  conclusion:
+    if: ${{ always() }}
+    needs: [lint_check, syntax_check, test_bootstrap]
+    uses: ./.github/workflows/4_conclusion.yml
+    with:
+      lint_result: ${{ needs.lint_check.result }}
+      syntax_result: ${{ needs.syntax_check.result }}
+      test_result: ${{ needs.test_bootstrap.result }}
