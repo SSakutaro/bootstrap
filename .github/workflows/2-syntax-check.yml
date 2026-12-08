@@ -1,4 +1,4 @@
-name: syntax_check
+name: syntax-check
 
 on:
   workflow_call:
