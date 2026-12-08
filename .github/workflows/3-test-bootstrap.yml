@@ -1,4 +1,4 @@
-name: test_bootstrap
+name: test-bootstrap
 
 on:
   workflow_call:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 jobs:
-  test_bootstrap:
+  test-bootstrap:
     name: Test on ${{ matrix.os }}
     strategy:
       fail-fast: false
